@@ -40,6 +40,63 @@ mvn -DskipTests package
 
 启动后访问 <http://localhost:8088/>。健康检查：`GET /api/health` → `{"status":"ok","redis":"up"}`。
 
+## Docker 打包与运行
+
+项目提供多阶段构建的 `Dockerfile`（`maven:3.9-eclipse-temurin-21` 构建 → `eclipse-temurin:21-jre` 运行）与 `docker-compose.yml`，镜像内不需要额外安装 JDK/Maven。
+
+### 方式一：docker compose（推荐）
+
+```bash
+# 在项目根目录执行：构建镜像并后台启动
+docker compose up -d --build
+# 查看状态（含健康检查）与日志
+docker compose ps
+docker compose logs -f app
+# 停止并移除容器
+docker compose down
+```
+
+启动后访问 <http://localhost:8088/>。
+
+可通过环境变量覆盖配置，无需修改代码或重新构建：
+
+```bash
+# 例：改宿主机端口为 8080、切换 Redis 地址（Linux/macOS）
+APP_PORT=8080 REDIS_HOST=127.0.0.1 docker compose up -d
+```
+
+PowerShell 写法：`$env:APP_PORT="8080"; $env:REDIS_HOST="127.0.0.1"; docker compose up -d`。
+
+支持的变量：`APP_PORT`（宿主机端口，默认 8088）、`REDIS_HOST`、`REDIS_PORT`、`REDIS_USERNAME`、`REDIS_PASSWORD`、`JAVA_OPTS`。
+
+### 方式二：docker build / docker run
+
+```bash
+# 1) 构建镜像（首次会下载基础镜像与 Maven 依赖，之后有 BuildKit 缓存）
+docker build -t get-astock:1.0.0 .
+
+# 2) 启动容器（默认端口 8088；Redis 默认连 8.148.233.152，可用 -e 覆盖）
+docker run -d --name get-astock \
+  -p 8088:8088 \
+  -e TZ=Asia/Shanghai \
+  -e REDIS_HOST=8.148.233.152 -e REDIS_PORT=6379 \
+  -e REDIS_USERNAME=czf -e 'REDIS_PASSWORD=Czf123!' \
+  --restart unless-stopped \
+  get-astock:1.0.0
+
+# 3) 检查与运维
+docker ps --filter name=get-astock
+docker logs -f get-astock
+curl http://localhost:8088/api/health   # {"status":"ok","redis":"up"}
+docker stop get-astock && docker rm get-astock
+```
+
+说明：
+- 容器默认时区 `Asia/Shanghai`，JVM 默认参数 `-Xms256m -Xmx512m`（通过 `JAVA_OPTS` 调整）。
+- 默认连接远程 Redis（`8.148.233.152:6379`，账号 `czf`）；如需使用宿主机或其它 Redis，传入对应 `REDIS_*` 环境变量即可。
+- 若宿主机端口 8088 被占用，用 `-p 8080:8088` 或 compose 的 `APP_PORT=8080` 换宿主机端口（容器内仍为 8088）。
+- 镜像自带 `HEALTHCHECK`，每 30 秒探测 `/api/health`；`docker ps` 的 STATUS 会显示 `healthy`。
+
 ## 使用说明
 
 1. 左侧点击模板 → 条件自动填入输入框（右上角出现「排序跟随模板…」）。
@@ -89,6 +146,7 @@ mvn -DskipTests package
 
 ```
 pom.xml
+Dockerfile / docker-compose.yml / .dockerignore
 start.cmd / start.sh / build.cmd
 src/main/java/com/get/astock/
   AStockDeskApplication.java  config/  model/  service/  web/

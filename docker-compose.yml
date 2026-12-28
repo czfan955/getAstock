@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: get-astock:1.0.0
+    container_name: get-astock
+    ports:
+      - "${APP_PORT:-8088}:8088"
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: 8088
+      REDIS_HOST: ${REDIS_HOST:-8.148.233.152}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_USERNAME: ${REDIS_USERNAME:-czf}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-Czf123!}
+      JAVA_OPTS: "${JAVA_OPTS:--Xms256m -Xmx512m}"
+    restart: unless-stopped

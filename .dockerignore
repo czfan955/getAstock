@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+.impeccable
+target
+logs
+*.log
+*.iml
+.DS_Store
+start.cmd
+start.sh
+build.cmd
+README.md
+PRODUCT.md
+DESIGN.md
