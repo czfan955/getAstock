@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "surface": "condition-screen-desk",
+  "path": "/",
+  "tokens": {
+    "color": {
+      "bg": "#ECEEEA",
+      "surface": "#FFFFFF",
+      "surface2": "#F6F7F4",
+      "surface3": "#F1F3EF",
+      "ink": "#15181C",
+      "ink2": "#39414A",
+      "muted": "#5B6470",
+      "faint": "#6E7782",
+      "line": "#DCE0DA",
+      "lineStrong": "#C6CBC4",
+      "accent": "#BC3A2F",
+      "accentDeep": "#982A21",
+      "accentSoft": "#FBEDEA",
+      "up": "#BC3A2F",
+      "down": "#126E55",
+      "focus": "#1B5EB8"
+    },
+    "font": {
+      "ui": "\"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans SC\", \"Hiragino Sans GB\", system-ui, sans-serif",
+      "numeric": "\"SFMono-Regular\", \"Cascadia Code\", \"Consolas\", ui-monospace, monospace"
+    },
+    "radius": { "control": 4, "panel": 6 },
+    "spacing": { "unit": 4, "panelGap": 12, "mainPadding": 16 }
+  }
+}

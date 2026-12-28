@@ -1,0 +1,28 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: astock-desk
+  data:
+    redis:
+      host: 8.148.233.152
+      port: 6379
+      username: czf
+      password: "Czf123!"
+      timeout: 5s
+      connect-timeout: 5s
+  jackson:
+    default-property-inclusion: non_null
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+          no-store: true
+          must-revalidate: true
+
+logging:
+  level:
+    root: INFO
+    com.get.astock: INFO

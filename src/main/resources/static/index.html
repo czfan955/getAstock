@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选股台 · 条件选股工作台</title>
+  <meta name="description" content="本地 A 股条件选股工作台：模板化条件、按模板保存排序、悬停查看分时与日K。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315181C'/%3E%3Cpath d='M8 21l5-7 4 4 7-9' fill='none' stroke='%23C0362C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css?v=20261228c">
+</head>
+<body>
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.8h17M8 3.5v3.2M16 3.5v3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 14h8v6H8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></g></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11v16l-5.5-3.6L6.5 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sort-asc" viewBox="0 0 24 24"><path d="M12 7l5 8H7z" fill="currentColor"/></symbol>
+  <symbol id="i-sort-desc" viewBox="0 0 24 24"><path d="M12 17l-5-8h10z" fill="currentColor"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7.5 15l3.5-4 3 2.5 4.5-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l8.5 15h-17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4.2M12 16.8v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">选</span>
+      <div class="brand-text">
+        <h1>选股台</h1>
+        <p>条件选股 · 本地工作台</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill" id="connStatus" title="Redis 与数据源状态"><span class="dot"></span><span id="connStatusText">数据源在线</span></span>
+      <span class="topbar-clock" id="clock" aria-label="当前时间">--:--:--</span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="条件模板">
+      <div class="sidebar-head">
+        <h2 class="section-title">条件模板</h2>
+        <button class="btn btn-outline btn-xs" id="newTemplateBtn" type="button">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>新建
+        </button>
+      </div>
+      <p class="sidebar-hint">点选模板填入条件，排序口径随模板保存。拖动 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-grip"/></svg> 或使用 ↑ ↓ 调整顺序。</p>
+      <ol class="template-list" id="templateList" aria-label="模板列表"></ol>
+      <p class="template-empty" id="templateEmpty" hidden>还没有模板。点击右上角「新建」写下第一个选股条件。</p>
+
+      <section class="tpl-editor" id="tplEditor" hidden aria-label="模板编辑">
+        <div class="tpl-editor-head">
+          <h3 id="tplEditorTitle">新建模板</h3>
+          <button class="icon-btn" id="tplEditorClose" type="button" aria-label="关闭模板编辑"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <label class="field">
+          <span class="field-label">模板名称</span>
+          <input id="tplNameInput" type="text" maxlength="32" autocomplete="off" placeholder="例如：主力回封">
+        </label>
+        <label class="field">
+          <span class="field-label">选股条件</span>
+          <textarea id="tplKeywordInput" rows="4" maxlength="1024" placeholder="例如：涨跌幅大于3，成交额大于3亿，主板非ST"></textarea>
+        </label>
+        <div class="tpl-editor-actions">
+          <button class="btn btn-primary btn-sm" id="tplSaveBtn" type="button">保存模板</button>
+          <button class="btn btn-ghost btn-sm" id="tplCancelBtn" type="button">取消</button>
+        </div>
+      </section>
+
+      <div class="sidebar-foot">
+        <span class="dot"></span>模板、排序与历史分时缓存保存于 Redis · 过期 30 天
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="search-panel" aria-label="输入选股条件">
+        <div class="search-head">
+          <label class="field-label" for="keywordInput">选股条件</label>
+          <div class="active-chip" id="activeChip" hidden>
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-bookmark"/></svg>
+            <span id="activeChipText"></span>
+          </div>
+        </div>
+        <div class="search-box">
+          <textarea id="keywordInput" rows="3" maxlength="1024" spellcheck="false" placeholder="输入中文选股条件（支持多行），或从左侧点击一个模板自动填入"></textarea>
+          <div class="search-foot">
+            <span class="char-count" aria-hidden="true"><span id="charCount">0</span> / 1024</span>
+            <div class="search-btns">
+              <button class="btn btn-ghost" id="clearBtn" type="button">清空</button>
+              <button class="btn btn-primary" id="searchBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span id="searchBtnText">搜索</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-panel" aria-label="选股结果">
+        <div class="results-bar">
+          <div class="results-meta">
+            <span class="result-count" id="resultCount">等待搜索</span>
+            <span class="result-note" id="resultNote">选择模板或输入条件后点击搜索</span>
+          </div>
+          <div class="results-controls">
+            <div class="date-picker" id="datePicker">
+              <button class="date-trigger" id="dateTrigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="选择用于悬停对比的交易日（仅交易日可选）">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <span id="dateTriggerLabel">日期：未选择（默认当天）</span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-down"/></svg>
+              </button>
+              <div class="date-popover" id="datePopover" role="dialog" aria-label="选择交易日" hidden>
+                <div class="cal-head">
+                  <button class="icon-btn" id="calPrev" type="button" aria-label="上一月"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <div class="cal-title" id="calTitle">—</div>
+                  <button class="icon-btn" id="calNext" type="button" aria-label="下一月"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+                </div>
+                <div class="cal-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                <div class="cal-grid" id="calGrid"></div>
+                <div class="cal-foot">
+                  <span class="cal-range">可选：近 30 个交易日</span>
+                  <button class="btn btn-ghost btn-xs" id="calClear" type="button">不选（默认当天）</button>
+                </div>
+              </div>
+            </div>
+            <label class="inline-field" for="pageSizeSelect">每页
+              <select class="select" id="pageSizeSelect" aria-label="每页显示数量">
+                <option value="15" selected>15</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="50">50</option>
+              </select>条
+            </label>
+            <button class="btn btn-accent-outline btn-sm" id="saveSortBtn" type="button" hidden>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-save"/></svg><span>保存排序到模板</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+          <table class="stock-table" id="stockTable" hidden>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div class="state-panel" id="statePanel"></div>
+        </div>
+
+        <footer class="pagination" id="pagination" hidden></footer>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="hover-card" id="hoverCard" hidden role="dialog" aria-label="个股分时与日K"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/js/vendor/echarts.min.js"></script>
+<script type="module" src="/js/app.js?v=20261228c"></script>
+</body>
+</html>
